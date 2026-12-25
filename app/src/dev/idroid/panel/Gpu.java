@@ -819,19 +819,12 @@ final class Gpu {
         List<String> o = serviceOptions(home, socket, false, enableCamera);
         addRenderingEnvironment(o, device, a);
         // iOS draws as often as this screen refreshes, up to the rate the system allows.
-        // The fastest advertised mode can be above that (a 165 Hz mode on a panel capped
-        // at 120 Hz): asking for it makes SurfaceFlinger repeat and drop frames unevenly.
-        // Sampled at boot, this fixes the guest's beat for the session: kernel/main.cpp
-        // takes it from --refresh into the guest's environment once, and nothing can
-        // change it short of a reboot. The boot rate ignores battery saver: capping it
-        // at 60 Hz under saver would latch the guest there for the whole session.
-        // PanelView caps only its own window and layer requests at 60 Hz while saver
-        // is on, and lets them back to the guest's rate when saver goes off. While
-        // saver is on the guest may pace above the 60 Hz panel until saver turns off.
-        // Settings' refresh rate lowers that rate, for this boot, the same way: the guest then
-        // paces its frames at the limit and PanelView asks the panel for its reported rate.
-        // Small-floor refresh is bounded by the device's reported display modes and user setting.
-        float allowed = allowedRate(c, device, a.small);
+        // The fastest advertised mode can exceed the physical panel's usable peak on some
+        // devices. Select only modes allowed by Android's peak_refresh_rate setting.
+        // The chosen guest beat is fixed for this boot; Settings can lower it to 60 or 30 Hz.
+        // Battery saver does not impose a separate refresh cap in this CAMON 50 experiment.
+        // Small-floor mode changes GPU feature requirements, not the selected display rate.
+        float allowed = allowedRate(c, device);
         int limit = RefreshMode.current(c).hz;
         if (limit > 0 && allowed > limit) allowed = limit;
         if (allowed >= 10) Collections.addAll(o, "--refresh", String.valueOf(Math.round(allowed)));
@@ -881,22 +874,21 @@ final class Gpu {
     static int limitedRate(Context c) {
         int limit = RefreshMode.current(c).hz;
         if (limit <= 0) return 0;
-        float rate = Math.min(limit, allowedRate(c, false));
+        float rate = Math.min(limit, allowedRate(c));
         return rate >= 10 ? Math.round(rate) : 0;
     }
 
     /**
-     * The rate the guest's or default display may refresh at: for macOS or tvOS with a
-     * connected presentation display, uses that external display's active mode rate
-     * (capped at 60 Hz under battery saver); otherwise uses DEFAULT_DISPLAY's highest
-     * mode at its current resolution at or under the peak the system allows (`saver`:
-     * capped at 60 Hz). 0 with no display.
+     * The guest's available display refresh: for macOS or tvOS with a connected
+     * presentation display, its active mode; otherwise DEFAULT_DISPLAY's highest
+     * mode at its current resolution, bounded by Android's peak_refresh_rate setting.
+     * Small-floor GPU mode does not impose a refresh limit. 0 with no display.
      */
-    static float allowedRate(Context c, boolean saver) {
-        return allowedRate(c, Device.current(c), saver);
+    static float allowedRate(Context c) {
+        return allowedRate(c, Device.current(c));
     }
 
-    private static float allowedRate(Context c, Device device, boolean saver) {
+    private static float allowedRate(Context c, Device device) {
         Display d = device == Device.MAC || device == Device.TV ? ExternalDisplay.pickDisplay(c) : null;
         boolean external = d != null;
         if (d == null) {
@@ -907,7 +899,7 @@ final class Gpu {
         Display.Mode now = d.getMode();
         if (now == null) return 0;
         float active = now.getRefreshRate();
-        if (external) return saver ? Math.min(active, 60f) : active;
+        if (external) return active;
         float peak = Settings.System.getFloat(c.getContentResolver(), "peak_refresh_rate", 0);
         float allowed = 0;
         // No known cap (no setting): keep the fastest mode at this resolution, as
