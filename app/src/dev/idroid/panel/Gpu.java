@@ -818,6 +818,12 @@ final class Gpu {
     private static List<String> options(Context c, File home, String socket, Device device, Attempt a, boolean enableCamera) {
         List<String> o = serviceOptions(home, socket, false, enableCamera);
         addRenderingEnvironment(o, device, a);
+        // Opt-in Android FrameTimeline feedback for the guest's frame phase. Keep it
+        // disabled by default: compare frame gaps and input latency on the target device.
+        if (device.ios() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && new File(home, "adaptive-phase").isFile()) {
+            o.add("--adaptive-phase");
+        }
         // iOS draws as often as this screen refreshes, up to the rate the system allows.
         // The fastest advertised mode can exceed the physical panel's usable peak on some
         // devices. Select only modes allowed by Android's peak_refresh_rate setting.
