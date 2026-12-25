@@ -830,7 +830,7 @@ final class Gpu {
         // saver is on the guest may pace above the 60 Hz panel until saver turns off.
         // Settings' refresh rate lowers that rate, for this boot, the same way: the guest then
         // paces its frames at the limit and PanelView asks the panel for its reported rate.
-        // Keep 60 Hz on small-floor GPUs (e.g. 2-core Mali-G57) so high-refresh panels do not saturate them.
+        // Small-floor refresh is bounded by the device's reported display modes and user setting.
         float allowed = allowedRate(c, device, a.small);
         int limit = RefreshMode.current(c).hz;
         if (limit > 0 && allowed > limit) allowed = limit;
