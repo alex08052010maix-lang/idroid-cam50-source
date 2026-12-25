@@ -65,18 +65,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 final class PanelView extends SurfaceView implements SurfaceHolder.Callback, PanelLink.Listener, MouseState.Output {
     /**
-     * The rate to ask for with saver off: the guest's own, as it reports it
-     * (onPower). Never raised above it (see saverObserver).
+     * The guest's requested refresh, as reported by its power link (onPower).
      */
     private volatile int requestedHz;
     private volatile boolean saverOn;  // saver as last applied; any thread
-    // Battery saver changes, as Settings.Global's low_power: on, this panel's rate
-    // requests cap at 60 Hz; off, they go back to the guest's own rate. The guest's
-    // beat cannot move (kernel/main.cpp baked --refresh into its environment at
-    // boot, at the capped peak whether saver was on or not), only these requests.
-    // A CPU guest beats at ikernel's 60 Hz default (no --refresh is passed where
-    // the GPU's host did not start), so going back to its reported rate, never to
-    // the peak, keeps its requests at its own rate after saver leaves.
+    // Battery saver does not rewrite the guest's requested refresh. It may affect
+    // processor clocks, but the window and layer keep requesting the guest's mode.
     private final ContentObserver saverObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
         @Override
         public void onChange(boolean selfChange, Uri uri) {
@@ -1823,21 +1817,17 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         return pm != null && pm.isPowerSaveMode();
     }
 
-    /** The rate to ask for now: `requestedHz`, capped at the saver rate (60 Hz) under saver. */
+    /** The guest's requested rate; Android's battery-saver mode does not impose a 60 Hz cap. */
     private int effectiveHz(boolean saver) {
-        if (!saver) return requestedHz;
-        int hz = Math.round(Gpu.allowedRate(getContext(), true));
-        if (hz < 10) hz = 60;
-        return requestedHz > 0 ? Math.min(hz, requestedHz) : hz;
+        return requestedHz;
     }
 
     /**
      * iOS draws `hz` times a second at most: this window asks for the mode of the screen that
      * refreshes so (the slowest that is fast enough, of those as large as the one it is in),
      * and the layer of the GPU's pictures for that rate. What the system gives is its to say.
-     * Battery saver caps those requests at 60 Hz while it is on and lets them back to
-     * the guest's own rate when it goes off (saverObserver); the guest's own beat,
-     * set at boot to the capped peak, does not move.
+     * Battery saver may lower processor clocks, but does not cap the guest's requested
+     * display refresh. The guest's own beat is set at boot and does not move.
      */
     private void applyRateNow() {
         boolean saver = saverOnNow();
@@ -2022,7 +2012,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         int action = e.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             if (velocity != null) velocity.recycle();
-            DisplayLink.press(this, !saverOn && hasWindowFocus() ? requestedHz : 0);
+            DisplayLink.press(this, hasWindowFocus() ? requestedHz : 0);
             velocity = VelocityTracker.obtain();
             scroll.down(e.getX(), e.getY(), ViewConfiguration.get(getContext()).getScaledTouchSlop());
         } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) {
@@ -2032,7 +2022,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         velocity.addMovement(e);
         if (action == MotionEvent.ACTION_MOVE) {
             if (scroll.move(e.getX(), e.getY(), e.getEventTime())
-                    && !saverOn && requestedHz >= 90 && hasWindowFocus())
+                    && requestedHz >= 90 && hasWindowFocus())
                 DisplayLink.drag(this, requestedHz);
         } else if (action == MotionEvent.ACTION_UP) {
             ViewConfiguration config = ViewConfiguration.get(getContext());
