@@ -526,7 +526,7 @@ void* serve_client(void* arg) {
     bool cursor_pos_changed = false;
     bool color_changed = false;
     float color[9];
-    int scan_cap_fps = kMaxFps;
+    int scan_cap_fps = g_refresh_hz > 0 ? g_refresh_hz : 60;
 
     pthread_mutex_lock(&g_lock);
     while (true) {
@@ -551,7 +551,7 @@ void* serve_client(void* arg) {
         continue;
       }
       const uint64_t now = now_us();
-      const int cap_fps = g_refresh_hz > 0 && g_refresh_hz < kMaxFps ? g_refresh_hz : kMaxFps;
+      const int cap_fps = g_refresh_hz > 0 ? g_refresh_hz : 60;
       const uint64_t rem_us = pacer.wait_us(now, cap_fps);
       if (rem_us > 0) {
         struct timespec until;
