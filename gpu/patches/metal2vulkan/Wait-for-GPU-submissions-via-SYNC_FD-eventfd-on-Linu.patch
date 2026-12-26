@@ -180,7 +180,7 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
                  ended: Vec::new(),
                  watched: Vec::new(),
                  fire: Vec::new(),
-@@ -281,12 +378,124 @@ impl Done {
+@@ -281,12 +378,125 @@ impl Done {
              changed: Condvar::new(),
              progress,
              wake,
@@ -219,7 +219,8 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
 +        // Driver properties are core only from Vulkan 1.2. On older implementations,
 +        // leave the optional SYNC_FD waiter disabled rather than querying an unsupported
 +        // properties structure; the normal timeline wait remains available.
-+        if unsafe { instance.get_physical_device_properties(physical) }.api_version < vk::API_VERSION_1_2 {
++        let api_version = unsafe { instance.get_physical_device_properties(physical) }.api_version;
++        if api_version < vk::API_VERSION_1_2 {
 +            return;
 +        }
 +        let mut driver_properties = vk::PhysicalDeviceDriverProperties::default();
