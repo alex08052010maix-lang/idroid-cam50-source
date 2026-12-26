@@ -829,8 +829,10 @@ final class Gpu {
         // saver is on the guest may pace above the 60 Hz panel until saver turns off.
         // Settings' refresh rate lowers that rate, for this boot, the same way: the guest then
         // paces its frames at the limit and PanelView asks the panel for its reported rate.
-        // Keep 60 Hz on small-floor GPUs (e.g. 2-core Mali-G57) so high-refresh panels do not saturate them.
-        float allowed = allowedRate(c, device, a.small);
+        // Small-floor changes Vulkan feature requirements, not the panel's refresh capabilities.
+        // Do not pass a.small as allowedRate's battery-saver flag: that silently caps Mali-G57
+        // devices at 60 Hz even when Android and the physical panel support 120 Hz or more.
+        float allowed = allowedRate(c, device, false);
         int limit = RefreshMode.current(c).hz;
         if (limit > 0 && allowed > limit) allowed = limit;
         if (allowed >= 10) Collections.addAll(o, "--refresh", String.valueOf(Math.round(allowed)));
