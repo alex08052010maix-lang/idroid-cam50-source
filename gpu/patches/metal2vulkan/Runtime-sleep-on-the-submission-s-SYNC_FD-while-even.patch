@@ -27,7 +27,7 @@ diff --git a/crates/metal2vulkan-runtime/src/complete.rs b/crates/metal2vulkan-r
 index d5a91b0d8db45c2b4930e162f587cf644717750b..a52321f510d92fb282b878a7fd61a906d48a4e1e 100644
 --- a/crates/metal2vulkan-runtime/src/complete.rs
 +++ b/crates/metal2vulkan-runtime/src/complete.rs
-@@ -1413,18 +1413,19 @@ pub(crate) fn run(core: Arc<Core>) {
+@@ -1413,18 +1413,22 @@ pub(crate) fn run(core: Arc<Core>) {
          };
          #[cfg(all(test, any(m2v_gpu, m2v_cpu_icd)))]
          state.waits_for.clone_from(&values);
@@ -51,6 +51,11 @@ index d5a91b0d8db45c2b4930e162f587cf644717750b..a52321f510d92fb282b878a7fd61a906
 -            });
 +        let sync_target = target.and_then(|t| {
 +            let sync = done.sync_wait.get()?;
++            // Delaying watched events until the end of their submission is a Turnip/KGSL
++            // workaround; preserve native timeline WAIT_ANY behavior on system drivers.
++            if !state.watched.is_empty() && sync.driver_id != vk::DriverId::MESA_TURNIP {
++                return None;
++            }
 +            let (_, fd) = state.syncs.iter().find(|(v, _)| *v == t)?;
 +            drain_eventfd(&sync.wake_fd);
 +            Some((sync, Arc::clone(fd)))
