@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="dev.idroid.panel.cam50stable">
+    package="dev.idroid.panel">
     <!-- No versionCode or versionName here: scripts/build-apk.sh takes them from git. -->
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="37" />
@@ -73,7 +73,7 @@
             android:exported="false"
             android:label="@string/settings_title"
             android:theme="@style/Theme.Idroid"
-            android:taskAffinity="dev.idroid.panel.cam50stable.settings"
+            android:taskAffinity="dev.idroid.panel.settings"
             android:screenOrientation="portrait" />
         <activity
             android:name="dev.idroid.panel.SetupActivity"
@@ -83,16 +83,16 @@
         <!-- The logs' archives, to the app they are shared with (LogShare). -->
         <provider
             android:name="dev.idroid.panel.LogProvider"
-            android:authorities="dev.idroid.panel.cam50stable.logs"
+            android:authorities="dev.idroid.panel.logs"
             android:exported="false"
             android:grantUriPermissions="true" />
         <provider
             android:name="dev.idroid.panel.PrivilegeBinderProvider"
-            android:authorities="dev.idroid.panel.cam50stable.privilege"
+            android:authorities="dev.idroid.panel.privilege"
             android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="dev.idroid.panel.cam50stable.shizuku"
+            android:authorities="dev.idroid.panel.shizuku"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
@@ -171,7 +171,7 @@
         <!-- iOS's files in Android's Files app and file pickers (IosFiles). -->
         <provider
             android:name="dev.idroid.panel.IosFiles"
-            android:authorities="dev.idroid.panel.cam50stable.files"
+            android:authorities="dev.idroid.panel.files"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
