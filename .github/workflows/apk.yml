@@ -131,6 +131,15 @@ jobs:
             gpu/bundle/reims-graphics.bundle gpu/bundle-watch/reims-graphics.bundle \
             gpu/bundle-mac/reims-graphics.bundle
           ls -l build/ios
+
+      # Save the complete iOS payload here, immediately after it is built. If a later
+      # job is cancelled or the Linux runner fails, the next run can reuse these parts
+      # instead of waiting for another macOS runner.
+      - uses: actions/cache/save@v6
+        with:
+          path: build/ios
+          key: ${{ needs.ios-kept.outputs.key }}
+
       - uses: actions/upload-artifact@v7
         with:
           name: ios
