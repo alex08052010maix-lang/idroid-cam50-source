@@ -15,6 +15,12 @@ def block(source, signature):
 JAVA = 'public class CpuRefresh {\n static class Context {}\n static class RefreshMode {\n  static int selected; int hz;\n  static RefreshMode current(Context c) { RefreshMode m=new RefreshMode();m.hz=selected;return m; }\n }\n static float screen;\n static float allowedRate(Context c, boolean saver) { return screen; }\n __METHOD__\n public static void main(String[] args) {\n  for(int chosen:new int[]{0,30,60}) for(float hardware:new float[]{0,5,30,59.94f,60,90,120,144}) {\n   RefreshMode.selected=chosen;screen=hardware;\n   int expected=chosen<=0 || hardware<10 ? 0 : Math.round(Math.min(chosen,hardware));\n   int actual=limitedRate(new Context());\n   if(actual!=expected) throw new AssertionError("selected "+chosen+" at panel "+hardware+": "+actual+" != "+expected);\n  }\n  System.out.println("CPU refresh: selected equality, lower panel, Auto and missing rate: OK");\n }\n}\n'
 
 class CpuRefreshLimitTest(unittest.TestCase):
+    def test_small_floor_is_not_treated_as_battery_saver(self):
+        source=(ROOT/"app/src/dev/idroid/panel/Gpu.java").read_text()
+        options=block(source,"private static List<String> options(")
+        self.assertIn("allowedRate(c, device, false)", options)
+        self.assertNotIn("allowedRate(c, device, a.small)", options)
+
     @unittest.skipUnless(shutil.which("javac") and shutil.which("java"), "requires JDK")
     def test_real_selected_rate_helper(self):
         source=(ROOT/"app/src/dev/idroid/panel/Gpu.java").read_text()
