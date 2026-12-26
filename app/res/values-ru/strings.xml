@@ -310,6 +310,8 @@
     <string name="safemode_body_unknown">SpringBoard неоднократно завершался с включёнными твиками, поэтому твики временно отключены.\n\nОткройте Sileo, чтобы удалить недавно установленные твики.</string>
     <string name="settings_performance">Оверлей производительности</string>
     <string name="settings_performance_detail">Частота кадров, частота обновления экрана и цель гостевой системы</string>
+    <string name="settings_frame_trace">Трассировка кадров GPU</string>
+    <string name="settings_frame_trace_detail">Записывает время этапов обработки кадров в общий архив логов. Включается после перезагрузки iDroid и увеличивает размер логов.</string>
     <string name="settings_feedback">Сообщить о проблеме</string>
     <string name="settings_feedback_detail">На GitHub: сообщение об ошибке, вопрос или идея</string>
     <string name="feedback_prefill">Открыть сообщение об ошибке с этими данными</string>
