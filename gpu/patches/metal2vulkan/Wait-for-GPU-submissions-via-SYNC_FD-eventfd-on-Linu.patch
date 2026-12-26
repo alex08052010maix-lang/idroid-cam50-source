@@ -79,7 +79,7 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
      /// Command buffers that ended without anything in flight: they retire at once.
      ended: Vec<Retiree>,
      /// Events with submitted signals the completion thread has not yet seen.
-@@ -160,6 +172,89 @@ struct Retiree {
+@@ -160,6 +172,91 @@ struct Retiree {
  pub(crate) struct Sent {
      pub(crate) value: u64,
      pub(crate) held: bool,
@@ -93,6 +93,8 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
 +    // Queue submissions use this fence under core.queue. Teardown waits for the device.
 +    fence: vk::Fence,
 +    fence_pending: AtomicBool,
++    /// Driver whose timeline WAIT_ANY behavior is relevant to the watched-event workaround.
++    driver_id: vk::DriverId,
 +    wake_fd: OwnedFd,
 +}
 +
@@ -178,7 +180,7 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
                  ended: Vec::new(),
                  watched: Vec::new(),
                  fire: Vec::new(),
-@@ -281,12 +378,111 @@ impl Done {
+@@ -281,12 +378,116 @@ impl Done {
              changed: Condvar::new(),
              progress,
              wake,
@@ -214,6 +216,11 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
 +        {
 +            return;
 +        }
++        let mut vulkan12 = vk::PhysicalDeviceVulkan12Properties::default();
++        let mut device_properties =
++            vk::PhysicalDeviceProperties2::default().push_next(&mut vulkan12);
++        // SAFETY: the physical device belongs to this live Vulkan instance.
++        unsafe { instance.get_physical_device_properties2(physical, &mut device_properties) };
 +        // SAFETY: `eventfd` creates a new non-blocking cloexec fd.
 +        let wake_raw = unsafe { libc::eventfd(0, libc::EFD_CLOEXEC | libc::EFD_NONBLOCK) };
 +        if wake_raw < 0 {
@@ -235,6 +242,7 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
 +                loader,
 +                fence,
 +                fence_pending: AtomicBool::new(false),
++                driver_id: vulkan12.driver_id,
 +                wake_fd,
 +            })
 +            .is_err()
