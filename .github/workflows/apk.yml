@@ -375,6 +375,7 @@ jobs:
             javac --release 8 -Xlint:-options -cp "$CP" -d build/panel-tests "tests/android/${test}Test.java"
             java -cp "build/panel-tests:$CP" "dev.idroid.panel.${test}Test"
           done
+          python3 tests/host/test_cpu_refresh_limit.py
 
       - name: TV remote
         run: |
