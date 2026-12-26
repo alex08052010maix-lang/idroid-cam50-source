@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 class FrameReportTest(unittest.TestCase):
     def test_summarizes_stage_timings_without_calling_them_presented_fps(self):
         log = (
-            "frame: op=swap surface=1 state=drawn result=0 ns=100,110,120,130,140,160,180\\n"
-            "frame: op=swap surface=1 state=pending result=0 ns=200,220,0,0,0,260,280\\n"
-            "unrelated log line\\n"
+            "frame: op=swap surface=1 state=drawn result=0 ns=100,110,120,130,140,160,180\n"
+            "frame: op=swap surface=1 state=pending result=0 ns=200,220,0,0,0,260,280\n"
+            "unrelated log line\n"
         )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "gpu-host.log"
