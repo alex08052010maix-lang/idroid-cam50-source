@@ -6,7 +6,7 @@ import math
 import re
 from collections import Counter
 
-LINE = re.compile(r"\\bframe:.*?\\bop=(\\S+).*?\\bstate=(\\S+).*?\\bns=([0-9,]+)")
+LINE = re.compile(r"\bframe:.*?\bop=(\S+).*?\bstate=(\S+).*?\bns=([0-9,]+)")
 STAGES = ("Start", "Ready", "Locked", "Posted", "Notified", "Returned", "End")
 
 
