@@ -167,6 +167,7 @@ final class Gpu {
 
     /** The user's choice to have iOS drawn on the CPU where the GPU cannot draw for it. */
     private static final String CPU_PREF = "cpu_rendering";
+    private static final String TRACE_FRAMES_PREF = "trace_frames";
 
     static boolean cpuChosen(Context c) {
         return c.getSharedPreferences("panel", Context.MODE_PRIVATE).getBoolean(CPU_PREF, false);
@@ -174,6 +175,15 @@ final class Gpu {
 
     static void chooseCpu(Context c, boolean on) {
         c.getSharedPreferences("panel", Context.MODE_PRIVATE).edit().putBoolean(CPU_PREF, on).apply();
+    }
+
+    /** Opt-in GPU frame-stage timestamps, included in the normal shared log archive. */
+    static boolean traceFrames(Context c) {
+        return c.getSharedPreferences("panel", Context.MODE_PRIVATE).getBoolean(TRACE_FRAMES_PREF, false);
+    }
+
+    static void setTraceFrames(Context c, boolean on) {
+        c.getSharedPreferences("panel", Context.MODE_PRIVATE).edit().putBoolean(TRACE_FRAMES_PREF, on).apply();
     }
 
     /**
@@ -242,6 +252,8 @@ final class Gpu {
                 // the driver's, so that they can change them. Production boots omit -v.
                 List<String> cmd = a.command(libs, host, policy.turnip);
                 cmd.addAll(hostFlags(home));
+                // Frame-stage tracing is opt-in: it writes one monotonic-timestamped line per request.
+                if (traceFrames(c) && !cmd.contains("--trace-frames")) cmd.add("--trace-frames");
                 PhoneDisplay drawn = a.probe.cpuRendering() ? lighter : display;
                 // The pictures are the guest's panel (--mode): the app lays the panel out by
                 // them, and the identity says what the guest was told to draw. A watch's stay the
