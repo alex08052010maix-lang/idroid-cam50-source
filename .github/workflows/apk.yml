@@ -376,6 +376,7 @@ jobs:
             java -cp "build/panel-tests:$CP" "dev.idroid.panel.${test}Test"
           done
           python3 tests/host/test_cpu_refresh_limit.py
+          python3 tests/host/test_frame_report.py
 
       - name: TV remote
         run: |
