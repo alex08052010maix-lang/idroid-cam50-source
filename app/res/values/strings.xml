@@ -328,6 +328,8 @@
     <string name="settings_turnip_sysmem">Sysmem Fallback</string>
     <string name="settings_performance">Performance overlay</string>
     <string name="settings_performance_detail">Delivered frame rate, screen refresh and guest target</string>
+    <string name="settings_frame_trace">GPU frame tracing</string>
+    <string name="settings_frame_trace_detail">Records GPU frame-stage timings in shared logs. Applies on next boot and increases log size.</string>
     <string name="settings_feedback">Report a problem</string>
     <string name="settings_feedback_detail">On GitHub: a bug report, a question or an idea</string>
     <string name="feedback_prefill">Open bug report with these details</string>
