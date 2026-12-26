@@ -1644,6 +1644,9 @@ public final class SettingsActivity extends Activity {
         ui.switchRow(g, getString(R.string.settings_performance),
                 getString(R.string.settings_performance_detail), PerformanceOverlay.enabled(this),
                 (button, checked) -> PerformanceOverlay.setEnabled(this, checked));
+        ui.switchRow(g, getString(R.string.settings_frame_trace),
+                getString(R.string.settings_frame_trace_detail), Gpu.traceFrames(this),
+                (button, checked) -> Gpu.setTraceFrames(this, checked));
         if (Gpu.carriesBundledDriver(this)) {
             List<Gpu.DriverMode> modes = Gpu.driverModes(this);
             Gpu.DriverMode driver = Gpu.DriverMode.current(this);
