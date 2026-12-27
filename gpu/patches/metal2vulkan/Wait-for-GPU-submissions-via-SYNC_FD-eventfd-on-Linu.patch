@@ -180,7 +180,7 @@ index 7f37e25ae9a40b5b5cfaf6995f4af454aff2c66a..8bc57fb545d9b157a49a9c178cc342d6
                  ended: Vec::new(),
                  watched: Vec::new(),
                  fire: Vec::new(),
-@@ -281,12 +378,128 @@ impl Done {
+@@ -281,17 +378,130 @@ impl Done {
              changed: Condvar::new(),
              progress,
              wake,
@@ -743,7 +743,7 @@ index 282e0a613b55544879320789b41d04850ee59660..73fb92411b04f5d452fc4bd3959781ec
          MESA_26_3_2 - 1,
          MESA_26_3_2,
          MESA_26_3_2 + 1,
-@@ -53,6 +55,7 @@ fn each_row_applies_to_its_own_driver_alone() {
+@@ -53,7 +55,8 @@ fn each_row_applies_to_its_own_driver_alone() {
          u32::MAX,
      ];
      let named = [
