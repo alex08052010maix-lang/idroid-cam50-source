@@ -272,24 +272,28 @@ apply() {
     fi
     git -C "$dir" update-ref refs/idroid/base HEAD || return 1
     if [ "${#patches[@]}" -gt 0 ]; then
-        # Three-way, from the blobs the patches name: a patch whose lines moved still applies,
-        # and one that does not leaves its conflict in the files.
-        if ! plain -C "$dir" am -q -3 --keep-cr --committer-date-is-author-date \
-            --whitespace=nowarn -- "${patches[@]}"; then
-            echo "$name: a patch of gpu/patches/$name does not apply to ${rev:0:7} (above). In $dir:"
-            if [ -n "$(git -C "$dir" diff --name-only --diff-filter=U)" ]; then
-                echo "  resolve it and git am --continue, until the series is through; then gpu-sources.sh save"
-            else
-                # No three-way merge, so no conflict in the files: the files the patch names as
-                # the ones it was written against are not here (a clone made at this commit has
-                # this commit's alone), or the patch was edited by hand and names none that exist.
-                echo "  git could not merge it three-way: the files it was written against are not in this"
-                echo "  clone (or the patch was edited by hand). git am --abort, then either fetch the commit"
-                echo "  the patches were against (git fetch --depth 1 origin <the pin before>) and run this"
-                echo "  again, or do this in a working copy that had the patches applied before the pin changed"
+        # Prefer three-way application when its source blobs are available. Some full-index
+        # patches were made on top of earlier local commits whose blobs are not reachable from
+        # the pinned upstream clone; in that case retry only that patch textually, preserving
+        # every patch and all earlier commits in the series.
+        local patch
+        for patch in "${patches[@]}"; do
+            if ! plain -C "$dir" am -q -3 --keep-cr --committer-date-is-author-date \
+                --whitespace=nowarn -- "$patch"; then
+                plain -C "$dir" am --abort || return 1
+                echo "$name: three-way source blobs unavailable for ${patch##*/}; retrying without three-way"
+                if ! plain -C "$dir" am -q --no-3way --keep-cr --committer-date-is-author-date \
+                    --whitespace=nowarn -- "$patch"; then
+                    echo "$name: patch ${patch##*/} does not apply to ${rev:0:7} (above). In $dir:"
+                    if [ -n "$(git -C "$dir" diff --name-only --diff-filter=U)" ]; then
+                        echo "  resolve it and git am --continue, until the series is through; then gpu-sources.sh save"
+                    else
+                        echo "  the patch does not apply textually either; keep the patch and rebase its context onto the pinned source"
+                    fi
+                    return 1
+                fi
             fi
-            return 1
-        fi
+        done
     fi
     # The commits must read as the patches they were made from. They do not where git am left
     # one out whose change the pinned commit holds already (upstream took it), or where a patch
