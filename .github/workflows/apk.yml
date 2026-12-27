@@ -209,7 +209,7 @@ jobs:
             work/src/reims-vgpu
             work/src/metal2vulkan
           key: gpu-linux-${{ hashFiles('gpu/sources.lock', 'gpu/patches/reims-vgpu/**', 'gpu/patches/metal2vulkan/**') }}
-          restore-keys: gpu-linux-
+          # Do not restore an older source checkout: it may lack Git blobs needed by three-way patch application.
 
       # Turnip, PanVK and what loads them (scripts/build-gpu.sh driver), built from the pinned
       # Mesa, mali-panvk and libadrenotools: kept, and not built again where neither the pins, the
