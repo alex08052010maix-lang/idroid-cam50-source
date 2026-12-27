@@ -7,6 +7,8 @@ drivers). For build instructions, architecture overview, and test commands, see
 
 ## Documents
 
+- [CAMON 50 frame performance investigation](camon50-frame-performance.md) — measurement-first plan for Android FrameTimeline, display modes, GPU-host timings, and patch acceptance criteria; no speculative FPS claims.
+
 - [Compiling iOS pipelines ahead of first use](pipeline-precompile.md) — how gpu-host keeps
   each pipeline create across GPU cache wipes and compiles them again in the background after
   a wipe, the narrower cache key, and how to measure
